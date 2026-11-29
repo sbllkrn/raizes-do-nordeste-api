@@ -1,11 +1,9 @@
 # Sistema Raízes do Nordeste — API Back-End (MVP)
 # Karen O. S. S. - RU 4708055
 
-# https://github.com/sbllkrn/raizes-do-nordeste-api/
-
 API REST desenvolvida em Python com FastAPI e SQLAlchemy (persistência real em SQLite) para a rede de lanchonetes Raízes do Nordeste, cobrindo o Fluxo A (Pedido -> Pagamento mock -> Atualização de status) e o Fluxo B (Cadastro/consulta de produto e movimentação/saldo de estoque por unidade), além de autenticação JWT, controle de acesso por perfil e unidade, padrão de erro JSON e logs de auditoria (`X-Request-ID`).
 
-## Links e Evidências Obrigatórias (Item 7.3)
+## Links e Evidências Obrigatórias
 
 - **Repositório Público:** https://github.com/sbllkrn/raizes-do-nordeste-api
 - **URL do Swagger Local:** http://127.0.0.1:8000/docs
