@@ -1,4 +1,7 @@
 # Sistema Raízes do Nordeste — API Back-End (MVP)
+# Karen O. S. S. - RU 4708055
+
+# https://github.com/sbllkrn/raizes-do-nordeste-api/
 
 API REST desenvolvida em Python com FastAPI e SQLAlchemy para o projeto multidisciplinar da rede de lanchonetes Raízes do Nordeste, contemplando autenticação JWT, controle de acesso por perfil e unidade, catálogo e estoque por unidade, pedidos multicanais (APP, TOTEM, BALCAO, PICKUP, WEB), prevenção de duplicidade por idempotência, cálculo de descontos em ordem de procedência, simulação de pagamento/estorno e diretrizes de LGPD.
 
