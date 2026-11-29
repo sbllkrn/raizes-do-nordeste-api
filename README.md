@@ -3,17 +3,16 @@
 
 # https://github.com/sbllkrn/raizes-do-nordeste-api/
 
-API REST desenvolvida em Python com FastAPI e SQLAlchemy para o projeto multidisciplinar da rede de lanchonetes Raízes do Nordeste, contemplando autenticação JWT, controle de acesso por perfil e unidade, catálogo e estoque por unidade, pedidos multicanais (APP, TOTEM, BALCAO, PICKUP, WEB), prevenção de duplicidade por idempotência, cálculo de descontos em ordem de procedência, simulação de pagamento/estorno e diretrizes de LGPD.
+API REST desenvolvida em Python com FastAPI e SQLAlchemy (persistência real em SQLite) para a rede de lanchonetes Raízes do Nordeste, cobrindo o Fluxo A (Pedido -> Pagamento mock -> Atualização de status) e o Fluxo B (Cadastro/consulta de produto e movimentação/saldo de estoque por unidade), além de autenticação JWT, controle de acesso por perfil e unidade, padrão de erro JSON e logs de auditoria (`X-Request-ID`).
 
-## Arquitetura em Camadas
+## Links e Evidências Obrigatórias (Item 7.3)
 
-- `app/api/`: rotas HTTP, schemas de validação, dependências de autenticação/autorização e tratamento padronizado de erros (`X-Request-ID`).
-- `app/application/`: casos de uso e serviços de aplicação (`auth_service`, `usuario_service`, `catalogo_estoque_service`, `pedido_service`, `pagamento_service`).
-- `app/domain/`: enumerações, exceções de domínio e regras de negócio (`rules.py`).
-- `app/infrastructure/`: conexão e configurações (`database.py`), modelos ORM (`models.py`), hash BCrypt e JWT (`security.py`), gateway simulado (`payment_gateway_mock.py`) e carga inicial (`seed.py`).
-- `tests/`: suíte de testes automatizados com `pytest`.
+- **Repositório Público:** https://github.com/sbllkrn/raizes-do-nordeste-api
+- **URL do Swagger Local:** http://127.0.0.1:8000/docs
+- **Rota do Swagger / OpenAPI:** `/docs` (interface interativa) e `/openapi.json` (especificação)
+- **Arquivo da Coleção Postman:** `postman_collection.json` (na raiz deste repositório)
 
-## Como Executar Localmente
+## Como Executar a API Localmente
 
 1. Crie e ative o ambiente virtual:
    python -m venv .venv
@@ -22,21 +21,29 @@ API REST desenvolvida em Python com FastAPI e SQLAlchemy para o projeto multidis
 2. Instale as dependências:
    pip install -r requirements.txt
 
-3. (Opcional) Copie `.env.example` para `.env` e ajuste as variáveis de ambiente se necessário.
-
-4. Suba a aplicação:
+3. Inicie o servidor (o banco `raizes_do_nordeste.db` e o `seed.py` são criados automaticamente):
    uvicorn app.main:app --reload
 
-5. Acesse a documentação interativa Swagger UI / OpenAPI em:
-   - http://127.0.0.1:8000/docs
-   - http://127.0.0.1:8000/openapi.json
+4. Acesse o Swagger UI em:
+   http://127.0.0.1:8000/docs
 
 ## Usuários Iniciais (`seed.py`)
 
-- Cliente: `karen@raizesdonordeste.com.br` / `SenhaSegura@123` (`CLIENTE`, saldo inicial de 50 pontos)
-- Gerente: `gerente@raizesdonordeste.com.br` / `Gerente@123` (`GERENTE`, vinculado à unidade 1)
-- Administrador: `admin@raizesdonordeste.com.br` / `Admin@123` (`ADMIN`)
+- **Cliente:** `karen@raizesdonordeste.com.br` / `SenhaSegura@123` (perfil `CLIENTE`, saldo de 50 pontos)
+- **Gerente:** `gerente@raizesdonordeste.com.br` / `Gerente@123` (perfil `GERENTE`, vinculado à unidade `1`)
+- **Administrador:** `admin@raizesdonordeste.com.br` / `Admin@123` (perfil `ADMIN`)
 
-## Executando os Testes
+## Como Executar os Testes (Postman e Pytest)
 
+### 1. Via Coleção Postman (`postman_collection.json`)
+1. Importe o arquivo `postman_collection.json` no Postman.
+2. Garanta que a variável `baseUrl` esteja como `http://127.0.0.1:8000` e que o servidor `uvicorn` esteja rodando.
+3. Execute as pastas na ordem sugerida:
+   - **1. Auth** (`T01` e `T02` — salvam automaticamente `tokenCliente` e `tokenGerente` nas variáveis da coleção)
+   - **2. Produtos e Estoque** (`T03` e `T04`)
+   - **3. Pedidos (Fluxo Principal)** (`T05` e `T06`)
+   - **4. Pagamento Mock** (`T07` e `T08`)
+   - **5. Erros e Regras de Negócio** (`T09`, `T10`, `T11` e `T12`)
+
+### 2. Via Testes Automatizados (`pytest`)
    python -m pytest -v
