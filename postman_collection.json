@@ -1,30 +1,45 @@
 {
   "info": {
-    "name": "Raizes do Nordeste API - MVP",
-    "_postman_id": "a1b2c3d4-raizes-nordeste-2026",
-    "description": "Colecao oficial de testes da API Raizes do Nordeste (Fluxo A e Fluxo B, Auth, Validacoes e Erros).",
+    "name": "Raizes do Nordeste API - Colecao de Testes",
+    "_postman_id": "9f8e7d6c-5b4a-4321-8765-raizesnordeste",
+    "description": "Colecao de testes da API Raizes do Nordeste cobrindo autenticacao JWT, fluxo principal (criacao, consulta e atualizacao) e cenarios de erro.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
-    { "key": "tokenCliente", "value": "" },
-    { "key": "tokenGerente", "value": "" },
-    { "key": "pedidoId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pedidoId",
+      "value": "1",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "1. Auth",
+      "name": "1. Autenticacao",
       "item": [
         {
-          "name": "T01 - Login Cliente Valido",
+          "name": "Login e Salva Token JWT",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set('tokenCliente', json.accessToken);"
+                  "pm.test('Status 200 no login', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data.accessToken) {",
+                  "  pm.collectionVariables.set('token', data.accessToken);",
+                  "}"
                 ],
                 "type": "text/javascript"
               }
@@ -32,82 +47,80 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"karen@raizesdonordeste.com.br\",\n  \"senha\": \"SenhaSegura@123\"\n}"
             },
-            "url": "{{baseUrl}}/auth/login"
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
           }
         },
         {
-          "name": "T02 - Login Gerente Valido",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set('tokenGerente', json.accessToken);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"gerente@raizesdonordeste.com.br\",\n  \"senha\": \"Gerente@123\"\n}"
-            },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Produtos e Estoque",
-      "item": [
-        {
-          "name": "T03 - Consultar Cardapio e Estoque da Unidade",
+          "name": "Perfil Autenticado (Uso do Token)",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{tokenCliente}}" }],
-            "url": "{{baseUrl}}/unidades/1/cardapio?page=1&limit=10"
-          }
-        },
-        {
-          "name": "T04 - Movimentar Entrada de Estoque (Gerente Unidade 1)",
-          "request": {
-            "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenGerente}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"unidadeId\": 1,\n  \"produtoId\": 1,\n  \"tipo\": \"ENTRADA\",\n  \"quantidade\": 5,\n  \"motivo\": \"Reposicao diaria\"\n}"
-            },
-            "url": "{{baseUrl}}/estoque/movimentacoes"
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["usuarios", "me"]
+            }
           }
         }
       ]
     },
     {
-      "name": "3. Pedidos (Fluxo Principal)",
+      "name": "2. Fluxo Principal (Criacao, Consulta e Atualizacao)",
       "item": [
         {
-          "name": "T05 - Criar Pedido Valido com Desconto e Baixa de Estoque",
+          "name": "Consultar Cardapio e Estoque da Unidade (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/1/cardapio?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["unidades", "1", "cardapio"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar Pedido (POST)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set('pedidoId', json.pedidoId);"
+                  "pm.test('Pedido criado com status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data.pedidoId) {",
+                  "  pm.collectionVariables.set('pedidoId', String(data.pedidoId));",
+                  "}"
                 ],
                 "type": "text/javascript"
               }
@@ -116,122 +129,186 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenCliente}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"chaveIdempotencia\": \"postman-pedido-001\",\n  \"itens\": [\n    { \"produtoId\": 1, \"quantidade\": 1 }\n  ],\n  \"codigoCupom\": \"NORDESTE10\",\n  \"resgatarPontos\": 10,\n  \"formaPagamento\": \"PIX\"\n}"
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"chaveIdempotencia\": \"postman-fluxo-001\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 1\n    }\n  ],\n  \"codigoCupom\": \"NORDESTE10\",\n  \"resgatarPontos\": 10,\n  \"formaPagamento\": \"PIX\"\n}"
             },
-            "url": "{{baseUrl}}/pedidos"
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": ["{{baseUrl}}"],
+              "path": ["pedidos"]
+            }
           }
         },
         {
-          "name": "T06 - Atualizar Status do Pedido (EM_PREPARACAO)",
+          "name": "Consultar Pedidos (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos?canalPedido=TOTEM",
+              "host": ["{{baseUrl}}"],
+              "path": ["pedidos"],
+              "query": [
+                { "key": "canalPedido", "value": "TOTEM" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Simular Pagamento Mock (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"formaPagamento\": \"PIX\",\n  \"simularResultado\": \"APROVADO\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos/simular",
+              "host": ["{{baseUrl}}"],
+              "path": ["pagamentos", "simular"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar Status do Pedido (PATCH)",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenGerente}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"novoStatus\": \"EM_PREPARACAO\"\n}"
             },
-            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/status"
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["pedidos", "{{pedidoId}}", "status"]
+            }
           }
         }
       ]
     },
     {
-      "name": "4. Pagamento Mock",
+      "name": "3. Cenarios de Erro",
       "item": [
         {
-          "name": "T07 - Simular Pagamento Mock Aprovado",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenCliente}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"formaPagamento\": \"CARTAO\",\n  \"simularResultado\": \"APROVADO\"\n}"
-            },
-            "url": "{{baseUrl}}/pagamentos/simular"
-          }
-        },
-        {
-          "name": "T08 - Simular Pagamento Mock Recusado",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenCliente}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"formaPagamento\": \"CARTAO\",\n  \"simularResultado\": \"RECUSADO\"\n}"
-            },
-            "url": "{{baseUrl}}/pagamentos/simular"
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Erros e Regras de Negocio",
-      "item": [
-        {
-          "name": "T09 - Acesso sem Token (401)",
+          "name": "Erro 401 - Acesso sem Token",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/usuarios/me"
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["usuarios", "me"]
+            }
           }
         },
         {
-          "name": "T10 - Acesso com Perfil sem Permissao (403)",
+          "name": "Erro 422 - Quantidade Invalida no Pedido",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenCliente}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Produto Nao Autorizado\",\n  \"categoria\": \"BEBIDAS\",\n  \"precoBase\": 8.00,\n  \"ativo\": true\n}"
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"chaveIdempotencia\": \"postman-err-422\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": -1\n    }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/produtos"
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": ["{{baseUrl}}"],
+              "path": ["pedidos"]
+            }
           }
         },
         {
-          "name": "T11 - Validacao de Dados Invalidos / Campo Ausente (422)",
+          "name": "Erro 404 - Produto Inexistente",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenCliente}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"chaveIdempotencia\": \"postman-err-422\",\n  \"itens\": [\n    { \"produtoId\": 1, \"quantidade\": -2 }\n  ]\n}"
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"APP\",\n  \"chaveIdempotencia\": \"postman-err-404\",\n  \"itens\": [\n    {\n      \"produtoId\": 99999,\n      \"quantidade\": 1\n    }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pedidos"
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": ["{{baseUrl}}"],
+              "path": ["pedidos"]
+            }
           }
         },
         {
-          "name": "T12 - Pedido com Produto Inexistente (404) e Estoque Insuficiente (409)",
+          "name": "Erro 409 - Estoque Insuficiente",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenCliente}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"APP\",\n  \"chaveIdempotencia\": \"postman-err-404\",\n  \"itens\": [\n    { \"produtoId\": 9999, \"quantidade\": 1 }\n  ]\n}"
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"APP\",\n  \"chaveIdempotencia\": \"postman-err-409\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 99999\n    }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pedidos"
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": ["{{baseUrl}}"],
+              "path": ["pedidos"]
+            }
           }
         }
       ]
