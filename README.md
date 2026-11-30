@@ -70,4 +70,4 @@ python -m pytest -v
 ### 2. Coleção Postman (`postman_collection.json`)
 1. Importe `postman_collection.json` no Postman.
 2. Mantenha a API rodando em `http://127.0.0.1:8000` (`baseUrl`).
-3. Execute as pastas na ordem sugerida (`1. Auth` -> `2. Produtos e Estoque` -> `3. Pedidos (Fluxo Principal)` -> `4. Pagamento Mock` -> `5. Erros e Regras de Negocio`). Os testes de login preenchem automaticamente `tokenCliente` e `tokenGerente`.
+3. Execute as pastas na ordem sugerida (`1. Auth` -> `2. Produtgit add README.mdos e Estoque` -> `3. Pedidos (Fluxo Principal)` -> `4. Pagamento Mock` -> `5. Erros e Regras de Negocio`). Os testes de login preenchem automaticamente `tokenCliente` e `tokenGerente`.
